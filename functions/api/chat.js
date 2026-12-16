@@ -1,10 +1,14 @@
-const CHAT_MODELS = ["gemini-3.8-flash-lite", "gemini-3.5-flash-lite"];
+const CHAT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash-lite"];
 const TTS_MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"];
 const TTS_VOICES = new Set(["Kore","Leda","Aoede","Zephyr","Despina","Achernar","Callirrhoe","Laomedeia"]);
 const MAX_HISTORY = 20;
 const MAX_IMAGE_BASE64 = 7 * 1024 * 1024;
 const JSON_HEADERS = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"};
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:JSON_HEADERS});}
+function isModelUnavailable(status,data){
+ const message=String(data?.error?.message||"").toLowerCase();
+ return status===404 || (status===400 && /(model|generatecontent|not found|not supported|unsupported)/.test(message));
+}
 async function callGemini(env,model,payload){
  const url=`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
  const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
@@ -33,7 +37,7 @@ export async function onRequestPost({request,env}){
      lastError="Gemini не вернул аудиоданные.";
     }else{
      lastError=data?.error?.message||`Gemini TTS вернул ошибку ${response.status}`;
-     if(![429,500,502,503,504].includes(response.status))break;
+     if(![429,500,502,503,504].includes(response.status)&&!isModelUnavailable(response.status,data))break;
     }
    }
    return json({error:lastError},503);
@@ -65,7 +69,7 @@ export async function onRequestPost({request,env}){
     lastError="Модель не вернула текст. Попробуй ещё раз.";
    }else{
     lastError=data?.error?.message||`Gemini API вернул ошибку ${response.status}`;
-    if(![429,500,502,503,504].includes(response.status))break;
+    if(![429,500,502,503,504].includes(response.status)&&!isModelUnavailable(response.status,data))break;
    }
   }
   return json({error:lastError},503);
