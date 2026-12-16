@@ -627,6 +627,21 @@ function initMiniLuna(){const root=document.createElement('div');root.className=
 #lunaAiDock .ai-avatar-wrap.sleepy .luna-eye{transform:scaleY(.48);transform-origin:center}
 #lunaAiDock .ai-avatar-wrap.sleepy .eye-lid{opacity:.7}
 @media(prefers-reduced-motion:reduce){#lunaAiDock .ai-avatar-wrap.talking #lunaMouthOpen{animation:none}}
+/* Лицо Луны возвращено к исходному иллюстрированному образу; анимация вынесена в прозрачный слой. */
+#lunaAiDock .ai-avatar{object-fit:cover!important;object-position:50% 42%!important;background:transparent!important}
+#lunaAiDock .face-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none}
+#lunaAiDock .face-overlay .blink-patches,#lunaAiDock .face-overlay .blink-lines,#lunaAiDock .face-overlay .mouth-patch{opacity:0}
+#lunaAiDock .face-overlay .blink-patches ellipse{fill:#f4d4d2}
+#lunaAiDock .face-overlay .blink-lines path{fill:none;stroke:#654b72;stroke-width:1.6;stroke-linecap:round}
+#lunaAiDock .face-overlay #lunaMouthClosed{fill:none;stroke:#a64e70;stroke-width:1.5;stroke-linecap:round;opacity:0}
+#lunaAiDock .face-overlay #lunaMouthOpen{fill:#873b59;stroke:#a64e70;stroke-width:.7;opacity:0;transform-box:fill-box;transform-origin:center}
+#lunaAiDock .ai-avatar-wrap.blink .face-overlay .blink-patches,#lunaAiDock .ai-avatar-wrap.blink .face-overlay .blink-lines{opacity:1}
+#lunaAiDock .ai-avatar-wrap.talking .face-overlay .mouth-patch,#lunaAiDock .ai-avatar-wrap.surprise .face-overlay .mouth-patch,#lunaAiDock .ai-avatar-wrap.laugh .face-overlay .mouth-patch{opacity:1}
+#lunaAiDock .ai-avatar-wrap.talking .face-overlay #lunaMouthOpen{opacity:1;animation:lunaMouthTalkFixed 190ms ease-in-out infinite alternate}
+#lunaAiDock .ai-avatar-wrap.surprise .face-overlay #lunaMouthOpen{opacity:1;transform:scale(1.45)}
+#lunaAiDock .ai-avatar-wrap.laugh .face-overlay #lunaMouthOpen{opacity:1;transform:scaleY(1.7)}
+#lunaAiDock .ai-avatar-wrap.sad .face-overlay #lunaMouthClosed{opacity:1;transform:rotate(180deg);transform-origin:65px 61px}
+#lunaAiDock .ai-avatar-wrap.shy .face-overlay .mouth-patch{opacity:.55}
 /* Исправленный риг: веки закрывают глаз целиком, рот раскрывается ровно по центру лица. */
 #lunaAiDock .ai-avatar-wrap .luna-eye{transform-box:fill-box;transform-origin:center;transition:transform 90ms ease}
 #lunaAiDock .ai-avatar-wrap.blink .luna-eye{transform:scaleY(.055)}
@@ -652,22 +667,12 @@ function initMiniLuna(){const root=document.createElement('div');root.className=
 </style>
 <div id="lunaAiDock" aria-live="polite">
  <div class="ai-card">
-  <div class="ai-head"><div class="ai-avatar-wrap" id="lunaAiAvatarWrap"><svg class="ai-avatar luna-face" id="lunaAiAvatar" viewBox="0 0 240 240" role="img" aria-label="Анимированный портрет Луны" xmlns="http://www.w3.org/2000/svg">
- <defs><linearGradient id="lunaHair" x2="1" y2="1"><stop stop-color="#f4eaff"/><stop offset=".55" stop-color="#c5b5f2"/><stop offset="1" stop-color="#8279bd"/></linearGradient><linearGradient id="lunaSkin" x2=".2" y2="1"><stop stop-color="#fff0e9"/><stop offset="1" stop-color="#f2cbd4"/></linearGradient><radialGradient id="lunaIris"><stop stop-color="#b9a5ff"/><stop offset=".65" stop-color="#7766bd"/><stop offset="1" stop-color="#342b63"/></radialGradient></defs>
- <path class="hair-back" fill="url(#lunaHair)" d="M27 117Q15 20 112 12Q220 5 216 119L232 210Q205 239 183 206L55 220Q20 205 12 169Z"/>
- <path fill="url(#lunaSkin)" stroke="#d7b6dc" stroke-width="2" d="M56 91Q57 43 120 42Q184 43 185 94L176 160Q164 204 120 207Q76 204 64 160Z"/>
- <path fill="url(#lunaHair)" d="M35 113Q23 30 111 19Q194 13 207 93Q178 70 159 57Q132 83 79 74Q59 88 35 113Z"/>
- <path fill="url(#lunaHair)" d="M49 73Q25 123 37 194Q18 179 18 143Q15 90 49 73M185 70Q218 109 204 188Q229 164 221 119Q215 81 185 70"/>
- <path d="M73 109Q91 91 108 109" fill="none" stroke="#67558f" stroke-width="7" stroke-linecap="round"/><path d="M132 109Q151 91 169 109" fill="none" stroke="#67558f" stroke-width="7" stroke-linecap="round"/>
- <g class="luna-eye left-eye"><ellipse cx="91" cy="124" rx="13" ry="17" fill="#fff"/><ellipse cx="94" cy="126" rx="9" ry="13" fill="url(#lunaIris)"/><ellipse cx="96" cy="130" rx="4" ry="7" fill="#211d42"/><circle cx="89" cy="119" r="4" fill="#fff"/><path class="eye-lid" d="M76 124Q91 105 106 124" fill="none" stroke="#765c91" stroke-width="5" stroke-linecap="round"/></g>
- <g class="luna-eye right-eye"><ellipse cx="149" cy="124" rx="13" ry="17" fill="#fff"/><ellipse cx="146" cy="126" rx="9" ry="13" fill="url(#lunaIris)"/><ellipse cx="144" cy="130" rx="4" ry="7" fill="#211d42"/><circle cx="143" cy="119" r="4" fill="#fff"/><path class="eye-lid" d="M134 124Q149 105 164 124" fill="none" stroke="#765c91" stroke-width="5" stroke-linecap="round"/></g>
- <path class="brow left-brow" d="M76 99Q91 91 105 99" fill="none" stroke="#806a9d" stroke-width="4" stroke-linecap="round"/><path class="brow right-brow" d="M135 99Q150 91 164 99" fill="none" stroke="#806a9d" stroke-width="4" stroke-linecap="round"/>
- <ellipse class="blush" cx="70" cy="151" rx="13" ry="6" fill="#ef91ad" opacity=".42"/><ellipse class="blush" cx="170" cy="151" rx="13" ry="6" fill="#ef91ad" opacity=".42"/>
- <path d="M117 137q-3 5 2 6" fill="none" stroke="#d69da9" stroke-width="2" stroke-linecap="round"/>
- <path id="lunaMouthClosed" d="M108 165Q120 174 132 165" fill="none" stroke="#a95777" stroke-width="3.5" stroke-linecap="round"/>
- <ellipse id="lunaMouthOpen" cx="120" cy="168" rx="8" ry="2" fill="#8d3e61"/>
- <path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M83 183Q120 196 157 183" opacity=".7"/>
- <path fill="#f3d9ff" stroke="#bca3e9" stroke-width="2" d="M183 34l9-15 9 15 15 9-15 9-9 15-9-15-15-9Z"/>
+  <div class="ai-head"><div class="ai-avatar-wrap" id="lunaAiAvatarWrap"><img class="ai-avatar luna-face" id="lunaAiAvatar" alt="Луна — аниме-наставница"><svg class="face-overlay" viewBox="0 0 124 124" aria-hidden="true">
+ <g class="blink-patches"><ellipse cx="51" cy="46" rx="12" ry="7"/><ellipse cx="71" cy="44" rx="12" ry="7"/></g>
+ <g class="blink-lines"><path d="M40 46Q51 52 62 46M60 44Q71 50 82 44"/></g>
+ <ellipse class="mouth-patch" cx="65" cy="61" rx="10" ry="5"/>
+ <path id="lunaMouthClosed" d="M59 61Q65 65 71 60"/>
+ <ellipse id="lunaMouthOpen" cx="65" cy="61" rx="4" ry="1.5"/>
 </svg><span class="ai-avatar-emotion" id="lunaAiEmotion">😊</span></div><div><div class="ai-title">Луна · твоя ИИ-наставница ✨</div><div class="ai-sub">Я рядом. Покажи рисунок — посмотрим вместе 💜</div></div><button class="ai-min" id="lunaAiMin" type="button">Свернуть</button></div>
   <div id="lunaAiBody" style="display:flex;flex-direction:column;min-height:0;flex:1">
    <div class="ai-settings"><label><span class="ai-label">Код доступа</span><input id="lunaAiAccess" type="password" autocomplete="current-password" placeholder="Код доступа" style="width:100%;font:inherit;border:1px solid #ffffff38;border-radius:11px;padding:8px 10px;background:#0d1222a8;color:inherit"></label></div>
@@ -683,7 +688,7 @@ function initMiniLuna(){const root=document.createElement('div');root.className=
 (()=>{
  const $=id=>document.getElementById(id);let busy=false,attachedImage=null,voiceMode=false,recognition=null;
  const sys='Ты Луна — живая, милая, заботливая и немного игривая аниме-наставница по рисованию. Общайся по-русски тепло и естественно. Помогай новичку изучать аниме-рисунок и Krita. Если пользователь прислал изображение, анализируй именно его: пропорции, анатомию, лицо, волосы, линии, цвет и раскрашивание. Дай конкретные наблюдения: что уже получилось, 1–3 наиболее важных исправления и понятный способ их сделать. Указывай расположение проблем на рисунке словами (например, слева/справа, выше/ниже). Не выдумывай невидимые детали. Будь поддерживающей, но честной.';
- const HISTORY_KEY='atelierLunaChatHistoryV1';let history=[];try{history=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(!Array.isArray(history))history=[];}catch{history=[];}const status=t=>$('lunaAiStatus').textContent=t;const avatar=$('lunaAiAvatar'),avatarWrap=$('lunaAiAvatarWrap');
+ const HISTORY_KEY='atelierLunaChatHistoryV1';let history=[];try{history=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(!Array.isArray(history))history=[];}catch{history=[];}const status=t=>$('lunaAiStatus').textContent=t;const avatar=$('lunaAiAvatar'),avatarWrap=$('lunaAiAvatarWrap');avatar.src=LUNA_AVATAR;
  function emotion(text,state=''){
   const t=String(text||'').toLowerCase();let e='😊',m='happy';
   if(state==='thinking'||/почему|как именно|объясн|разбер|подума|интересно/.test(t)){e='🤔';m='thinking'}
