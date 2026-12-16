@@ -585,95 +585,99 @@ function initMiniLuna(){const root=document.createElement('div');root.className=
 
 @media(max-width:650px){#lunaAiDock{left:10px;right:auto;top:auto;bottom:10px;width:min(510px,calc(100vw - 20px));max-height:78vh;min-width:0;resize:vertical}#lunaAiDock .ai-answer{max-height:26vh}#lunaAiDock.collapsed{width:96px;height:96px;min-width:96px;min-height:96px;max-height:96px}#lunaAiDock.collapsed .ai-card,#lunaAiDock.collapsed .ai-head{width:96px;height:96px}#lunaAiDock.collapsed .ai-avatar-wrap{width:88px;height:88px;flex-basis:88px}}
 
-/* Лицевые элементы не накладываются поверх рисунка: анимация не может смещать рот или глаза. */
-#lunaAiDock .ai-avatar-wrap.blink .ai-avatar{animation:lunaBlinkFlash 160ms ease-out}
-@keyframes lunaBlinkFlash{0%,100%{filter:brightness(1)}45%{filter:brightness(.72)}}
-#lunaAiDock .ai-avatar-wrap.talking .ai-avatar{animation:lunaTalk 420ms ease-in-out infinite}
-@keyframes lunaTalk{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(1deg)}}
-#lunaAiDock .ai-avatar-wrap.talking .ai-avatar-emotion{animation:lunaSpeakPulse 180ms ease-in-out infinite alternate}
-@keyframes lunaSpeakPulse{from{transform:scale(.92)}to{transform:scale(1.12)}}
-#lunaAiDock .ai-avatar-wrap.angry .ai-avatar-emotion{filter:saturate(1.4);box-shadow:0 0 15px #ff858566}
-#lunaAiDock .ai-avatar-wrap.shy .ai-avatar-emotion{box-shadow:0 0 16px #ffacd966}
-#lunaAiDock .ai-avatar-wrap.love .ai-avatar-emotion{box-shadow:0 0 16px #ff8fc966}
-#lunaAiDock .ai-avatar-wrap.sad .ai-avatar-emotion{filter:saturate(.75)}
-#lunaAiDock .ai-avatar-wrap.surprise .ai-avatar-emotion{animation:lunaSpeakPulse .5s ease-in-out 2}
-@media(prefers-reduced-motion:reduce){#lunaAiDock .ai-avatar,#lunaAiDock .ai-avatar-wrap.blink .ai-avatar,#lunaAiDock .ai-avatar-wrap.talking .ai-avatar,#lunaAiDock .ai-avatar-wrap.talking .ai-avatar-emotion{animation:none!important}}
-#lunaAiHistory{display:flex;flex-direction:column;gap:9px;max-height:24vh;overflow:auto;padding:8px 2px;margin:4px 0;border-bottom:1px solid #ffffff18}
-#lunaAiHistory:empty{display:none}.luna-msg{max-width:92%;padding:9px 11px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
-.luna-msg.user{align-self:flex-end;background:#65558e88;border:1px solid #c8b4ff55}.luna-msg.model{align-self:flex-start;background:#ffffff10;border:1px solid #ffffff18}
-.luna-msg small{display:block;color:#c5bddf;font-size:10px;margin-bottom:3px}
-
-/* Лицевой риг Луны: глаза, веки, брови и рот — отдельные SVG-элементы. */
-#lunaAiDock .luna-face{overflow:visible;background:radial-gradient(circle at 50% 42%,#eee5ff,#a79adf 72%,#756cae)}
-#lunaAiDock .luna-face .eye-lid{opacity:0;transform-origin:center;transition:opacity .06s}
-#lunaAiDock .ai-avatar-wrap.blink .eye-lid{opacity:1}
-#lunaAiDock .ai-avatar-wrap.blink .luna-eye ellipse{transform:scaleY(.08);transform-origin:center}
-#lunaAiDock #lunaMouthOpen{opacity:0;transform-box:fill-box;transform-origin:center}
-#lunaAiDock .ai-avatar-wrap.talking #lunaMouthClosed{opacity:0}
-#lunaAiDock .ai-avatar-wrap.talking #lunaMouthOpen{opacity:1;animation:lunaMouthTalk .19s ease-in-out infinite alternate}
-@keyframes lunaMouthTalk{from{transform:scaleY(.35) scaleX(.8)}to{transform:scaleY(1.7) scaleX(1.15)}}
-#lunaAiDock .ai-avatar-wrap.shy .blush{opacity:.95;transform:scale(1.35)}
-#lunaAiDock .ai-avatar-wrap.shy .brow{transform:translateY(4px)}
-#lunaAiDock .ai-avatar-wrap.angry .brow{stroke:#a64d68;stroke-width:6}
-#lunaAiDock .ai-avatar-wrap.angry .left-brow{transform:rotate(12deg);transform-origin:90px 99px}
-#lunaAiDock .ai-avatar-wrap.angry .right-brow{transform:rotate(-12deg);transform-origin:150px 99px}
-#lunaAiDock .ai-avatar-wrap.sad .brow{transform:translateY(5px)}
-#lunaAiDock .ai-avatar-wrap.sad #lunaMouthClosed{transform:rotate(180deg);transform-origin:center}
-#lunaAiDock .ai-avatar-wrap.surprise .luna-eye ellipse{transform:scaleY(1.18);transform-origin:center}
-#lunaAiDock .ai-avatar-wrap.surprise #lunaMouthOpen{opacity:1;transform:scale(1.4)}
-#lunaAiDock .ai-avatar-wrap.love .blush{opacity:1;transform:scale(1.5)}
-#lunaAiDock .ai-avatar-wrap.laugh #lunaMouthClosed{opacity:0}
-#lunaAiDock .ai-avatar-wrap.laugh #lunaMouthOpen{opacity:1;transform:scaleY(1.5)}
-#lunaAiDock .ai-avatar-wrap.sleepy .luna-eye{transform:scaleY(.48);transform-origin:center}
-#lunaAiDock .ai-avatar-wrap.sleepy .eye-lid{opacity:.7}
-@media(prefers-reduced-motion:reduce){#lunaAiDock .ai-avatar-wrap.talking #lunaMouthOpen{animation:none}}
-/* Лицо Луны возвращено к исходному иллюстрированному образу; анимация вынесена в прозрачный слой. */
-#lunaAiDock .ai-avatar{object-fit:cover!important;object-position:50% 42%!important;background:transparent!important}
-#lunaAiDock .face-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none}
-#lunaAiDock .face-overlay .blink-patches,#lunaAiDock .face-overlay .blink-lines,#lunaAiDock .face-overlay .mouth-patch{opacity:0}
-#lunaAiDock .face-overlay .blink-patches ellipse{fill:#f4d4d2}
-#lunaAiDock .face-overlay .blink-lines path{fill:none;stroke:#654b72;stroke-width:1.6;stroke-linecap:round}
-#lunaAiDock .face-overlay #lunaMouthClosed{fill:none;stroke:#a64e70;stroke-width:1.5;stroke-linecap:round;opacity:0}
-#lunaAiDock .face-overlay #lunaMouthOpen{fill:#873b59;stroke:#a64e70;stroke-width:.7;opacity:0;transform-box:fill-box;transform-origin:center}
-#lunaAiDock .ai-avatar-wrap.blink .face-overlay .blink-patches,#lunaAiDock .ai-avatar-wrap.blink .face-overlay .blink-lines{opacity:1}
-#lunaAiDock .ai-avatar-wrap.talking .face-overlay .mouth-patch,#lunaAiDock .ai-avatar-wrap.surprise .face-overlay .mouth-patch,#lunaAiDock .ai-avatar-wrap.laugh .face-overlay .mouth-patch{opacity:1}
-#lunaAiDock .ai-avatar-wrap.talking .face-overlay #lunaMouthOpen{opacity:1;animation:lunaMouthTalkFixed 190ms ease-in-out infinite alternate}
-#lunaAiDock .ai-avatar-wrap.surprise .face-overlay #lunaMouthOpen{opacity:1;transform:scale(1.45)}
-#lunaAiDock .ai-avatar-wrap.laugh .face-overlay #lunaMouthOpen{opacity:1;transform:scaleY(1.7)}
-#lunaAiDock .ai-avatar-wrap.sad .face-overlay #lunaMouthClosed{opacity:1;transform:rotate(180deg);transform-origin:65px 61px}
-#lunaAiDock .ai-avatar-wrap.shy .face-overlay .mouth-patch{opacity:.55}
-/* Исправленный риг: веки закрывают глаз целиком, рот раскрывается ровно по центру лица. */
-#lunaAiDock .ai-avatar-wrap .luna-eye{transform-box:fill-box;transform-origin:center;transition:transform 90ms ease}
-#lunaAiDock .ai-avatar-wrap.blink .luna-eye{transform:scaleY(.055)}
-#lunaAiDock .ai-avatar-wrap.blink .luna-eye ellipse{transform:none!important}
-#lunaAiDock .ai-avatar-wrap.blink .eye-lid{opacity:1;stroke-width:7}
-#lunaAiDock #lunaMouthOpen{cx:120px;cy:169px;rx:8px;ry:2.5px;transform-box:fill-box;transform-origin:center;opacity:0}
-#lunaAiDock .ai-avatar-wrap.talking #lunaMouthClosed{opacity:0}
-#lunaAiDock .ai-avatar-wrap.talking #lunaMouthOpen{opacity:1;animation:lunaMouthTalkFixed 190ms ease-in-out infinite alternate}
-@keyframes lunaMouthTalkFixed{from{transform:scaleY(.55) scaleX(.85)}to{transform:scaleY(1.75) scaleX(1.12)}}
-#lunaAiDock .ai-avatar-wrap.surprise #lunaMouthClosed,#lunaAiDock .ai-avatar-wrap.laugh #lunaMouthClosed{opacity:0}
-#lunaAiDock .ai-avatar-wrap.surprise #lunaMouthOpen{opacity:1;transform:scale(1.35)}
-#lunaAiDock .ai-avatar-wrap.laugh #lunaMouthOpen{opacity:1;transform:scaleY(1.6)}
-#lunaAiDock .ai-avatar-wrap.shy .blush{opacity:1;transform:scale(1.55)}
-#lunaAiDock .ai-avatar-wrap.shy .left-brow{transform:rotate(-8deg) translateY(3px);transform-origin:90px 99px}
-#lunaAiDock .ai-avatar-wrap.shy .right-brow{transform:rotate(8deg) translateY(3px);transform-origin:150px 99px}
-#lunaAiDock .ai-avatar-wrap.angry .left-brow{transform:rotate(13deg);transform-origin:90px 99px}
-#lunaAiDock .ai-avatar-wrap.angry .right-brow{transform:rotate(-13deg);transform-origin:150px 99px}
-#lunaAiDock .ai-avatar-wrap.sad #lunaMouthClosed{transform:rotate(180deg);transform-origin:120px 169px}
-#lunaAiDock .ai-avatar-wrap.thinking .left-brow{transform:translateY(-4px) rotate(-8deg);transform-origin:center}
-#lunaAiDock .ai-avatar-wrap.thinking .right-brow{transform:translateY(2px);transform-origin:center}
-#lunaAiDock .ai-avatar-wrap.talking .ai-avatar{animation:none!important}
-@media(prefers-reduced-motion:reduce){#lunaAiDock .ai-avatar-wrap.blink .luna-eye,#lunaAiDock .ai-avatar-wrap.talking #lunaMouthOpen{animation:none!important;transition:none!important}}
+/* Новый самостоятельный SVG-аватар: все черты лица находятся в одной системе координат. */
+#lunaAiDock .ai-avatar-wrap{width:148px;height:148px;flex:0 0 148px;position:relative;display:grid;place-items:center;isolation:isolate;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#51466f,#171a31 76%);box-shadow:0 8px 26px #090b1dcc}
+#lunaAiDock .luna-avatar-svg{display:block;width:100%;height:100%;overflow:hidden}
+#lunaAiDock .luna-hair-back{fill:url(#lunaHair);stroke:#51436f;stroke-width:2}
+#lunaAiDock .luna-face-shape{fill:url(#lunaSkin);stroke:#b77e91;stroke-width:1.5}
+#lunaAiDock .luna-eye{transform-box:fill-box;transform-origin:center;transition:transform .12s ease}
+#lunaAiDock .luna-eye-white{fill:#fff9f5}
+#lunaAiDock .luna-iris{fill:url(#lunaIris)}
+#lunaAiDock .luna-pupil{fill:#211a35}
+#lunaAiDock .luna-eye-shine{fill:#fff}
+#lunaAiDock .luna-lid{fill:none;stroke:#59405e;stroke-width:4;stroke-linecap:round}
+#lunaAiDock .luna-brow{fill:none;stroke:#674963;stroke-width:3.5;stroke-linecap:round;transition:transform .18s ease}
+#lunaAiDock .luna-mouth{fill:none;stroke:#a64e70;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#lunaAiDock .luna-mouth-open{fill:#873b59;stroke:#a64e70;stroke-width:1.4;opacity:0;transform-box:fill-box;transform-origin:center}
+#lunaAiDock .luna-blush{fill:#ef91a9;opacity:.0;transition:opacity .15s ease}
+#lunaAiDock .luna-hair-front{fill:url(#lunaHair);stroke:#51436f;stroke-width:1.7;stroke-linejoin:round}
+#lunaAiDock .luna-hair-glint{fill:none;stroke:#d9c5ff;stroke-width:2;stroke-linecap:round;opacity:.55}
+#lunaAiDock .luna-eye{animation:lunaEyeFloat 5.2s ease-in-out infinite}
+#lunaAiDock .luna-eye.right{animation-delay:.15s}
+@keyframes lunaEyeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-.7px)}}
+#lunaAiDock .ai-avatar-wrap.blink .luna-eye{transform:scaleY(.045);animation:none}
+#lunaAiDock .ai-avatar-wrap.blink .luna-lid{stroke-width:5}
+#lunaAiDock .ai-avatar-wrap.talking .luna-mouth{opacity:0}
+#lunaAiDock .ai-avatar-wrap.talking .luna-mouth-open{opacity:1;animation:lunaMouthTalk 170ms ease-in-out infinite alternate}
+@keyframes lunaMouthTalk{from{transform:scaleY(.45) scaleX(.85)}to{transform:scaleY(1.65) scaleX(1.08)}}
+#lunaAiDock .ai-avatar-wrap.surprise .luna-eye{transform:scaleY(1.2)}
+#lunaAiDock .ai-avatar-wrap.surprise .luna-mouth{opacity:0}
+#lunaAiDock .ai-avatar-wrap.surprise .luna-mouth-open{opacity:1;transform:scale(1.55)}
+#lunaAiDock .ai-avatar-wrap.laugh .luna-eye{transform:scaleY(.22)}
+#lunaAiDock .ai-avatar-wrap.laugh .luna-mouth{opacity:0}
+#lunaAiDock .ai-avatar-wrap.laugh .luna-mouth-open{opacity:1;transform:scaleY(1.6)}
+#lunaAiDock .ai-avatar-wrap.shy .luna-blush,#lunaAiDock .ai-avatar-wrap.love .luna-blush{opacity:.85}
+#lunaAiDock .ai-avatar-wrap.shy .luna-brow.left{transform:rotate(-9deg) translateY(3px)}
+#lunaAiDock .ai-avatar-wrap.shy .luna-brow.right{transform:rotate(9deg) translateY(3px)}
+#lunaAiDock .ai-avatar-wrap.angry .luna-brow.left{transform:rotate(17deg) translateY(3px)}
+#lunaAiDock .ai-avatar-wrap.angry .luna-brow.right{transform:rotate(-17deg) translateY(3px)}
+#lunaAiDock .ai-avatar-wrap.sad .luna-brow{transform:translateY(5px)}
+#lunaAiDock .ai-avatar-wrap.sad .luna-mouth{transform:translateY(3px) rotate(180deg);transform-origin:120px 174px}
+#lunaAiDock .ai-avatar-wrap.thinking .luna-brow.left{transform:translateY(-4px) rotate(-8deg)}
+#lunaAiDock .ai-avatar-wrap.thinking .luna-brow.right{transform:translateY(2px)}
+#lunaAiDock .ai-avatar-wrap.sleepy .luna-eye{transform:scaleY(.48)}
+#lunaAiDock .ai-avatar-wrap.sleepy .luna-lid{opacity:.85}
+#lunaAiDock .ai-avatar-wrap.talking .luna-avatar-svg{animation:lunaTalkBob .42s ease-in-out infinite}
+@keyframes lunaTalkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+#lunaAiDock .ai-avatar-emotion{position:absolute;right:2px;bottom:3px;z-index:3;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#29213f;border:1px solid #d5b8ff88;font-size:18px;box-shadow:0 4px 12px #08091699}
+#lunaAiDock #lunaAiHistory{display:none;flex-direction:column;gap:9px;max-height:24vh;overflow:auto;padding:8px 2px;margin:4px 0;border-bottom:1px solid #ffffff18}
+#lunaAiDock.history-open #lunaAiHistory{display:flex}
+#lunaAiDock #lunaAiHistory:empty{display:none}
+#lunaAiDock .history-toggle{font-size:11px;padding:8px 10px;margin-left:auto}
+#lunaAiDock .luna-msg{max-width:92%;padding:9px 11px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#lunaAiDock .luna-msg.user{align-self:flex-end;background:#65558e88;border:1px solid #c8b4ff55}
+#lunaAiDock .luna-msg.model{align-self:flex-start;background:#ffffff10;border:1px solid #ffffff18}
+#lunaAiDock .luna-msg small{display:block;color:#c5bddf;font-size:10px;margin-bottom:3px}
+#lunaAiDock.collapsed .ai-avatar-wrap{width:96px;height:96px;flex-basis:96px}
+@media(max-width:650px){#lunaAiDock .ai-avatar-wrap{width:112px;height:112px;flex-basis:112px}}
+@media(prefers-reduced-motion:reduce){#lunaAiDock .luna-eye,#lunaAiDock .luna-avatar-svg,#lunaAiDock .luna-mouth-open{animation:none!important;transition:none!important}}
 </style>
 <div id="lunaAiDock" aria-live="polite">
  <div class="ai-card">
-  <div class="ai-head"><div class="ai-avatar-wrap" id="lunaAiAvatarWrap"><img class="ai-avatar luna-face" id="lunaAiAvatar" alt="Луна — аниме-наставница"><svg class="face-overlay" viewBox="0 0 124 124" aria-hidden="true">
- <g class="blink-patches"><ellipse cx="51" cy="46" rx="12" ry="7"/><ellipse cx="71" cy="44" rx="12" ry="7"/></g>
- <g class="blink-lines"><path d="M40 46Q51 52 62 46M60 44Q71 50 82 44"/></g>
- <ellipse class="mouth-patch" cx="65" cy="61" rx="10" ry="5"/>
- <path id="lunaMouthClosed" d="M59 61Q65 65 71 60"/>
- <ellipse id="lunaMouthOpen" cx="65" cy="61" rx="4" ry="1.5"/>
-</svg><span class="ai-avatar-emotion" id="lunaAiEmotion">😊</span></div><div><div class="ai-title">Луна · твоя ИИ-наставница ✨</div><div class="ai-sub">Я рядом. Покажи рисунок — посмотрим вместе 💜</div></div><button class="ai-min" id="lunaAiMin" type="button">Свернуть</button></div>
+  <div class="ai-head"><div class="ai-avatar-wrap" id="lunaAiAvatarWrap">
+<svg class="luna-avatar-svg" id="lunaAiAvatar" viewBox="0 0 240 240" role="img" aria-label="Луна — аниме-наставница">
+<defs>
+ <linearGradient id="lunaHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2d8ff"/><stop offset=".48" stop-color="#b99be8"/><stop offset="1" stop-color="#7165aa"/></linearGradient>
+ <radialGradient id="lunaSkin" cx=".43" cy=".32" r=".75"><stop stop-color="#ffe8df"/><stop offset=".75" stop-color="#f5c8c2"/><stop offset="1" stop-color="#df9eaa"/></radialGradient>
+ <radialGradient id="lunaIris" cx=".35" cy=".25" r=".8"><stop stop-color="#d8c5ff"/><stop offset=".45" stop-color="#8c70c9"/><stop offset="1" stop-color="#493b79"/></radialGradient>
+</defs>
+<path class="luna-hair-back" d="M38 104Q23 37 86 17Q154 -2 193 48Q220 82 199 160L190 222Q165 205 151 174L69 178Q54 214 30 225L37 153Q17 134 38 104Z"/>
+<path d="M73 174Q120 194 167 174L176 240H62Z" fill="#8d7ab8"/>
+<path class="luna-face-shape" d="M58 78Q61 37 120 37Q180 37 182 83L174 142Q166 180 120 190Q74 180 66 142Z"/>
+<path d="M59 106Q45 80 61 54Q73 22 119 22Q168 22 185 60Q195 84 179 112Q177 72 157 63Q122 83 77 65Q71 89 59 106Z" class="luna-hair-front"/>
+<path d="M59 82Q38 105 48 164Q51 190 35 218Q69 199 76 168L70 111Z" class="luna-hair-front"/>
+<path d="M178 83Q198 113 190 165Q187 194 208 216Q173 200 164 166L170 110Z" class="luna-hair-front"/>
+<path d="M80 89Q93 78 106 86" class="luna-brow left"/>
+<path d="M134 86Q149 78 161 89" class="luna-brow right"/>
+<g class="luna-eye left" transform-origin="94px 111px">
+ <path class="luna-eye-white" d="M74 111Q93 91 112 111Q94 132 74 111Z"/>
+ <ellipse class="luna-iris" cx="94" cy="112" rx="9" ry="13"/><ellipse class="luna-pupil" cx="95" cy="114" rx="4.5" ry="8"/>
+ <circle class="luna-eye-shine" cx="90" cy="105" r="3.3"/><circle class="luna-eye-shine" cx="100" cy="118" r="1.5"/>
+ <path class="luna-lid" d="M73 111Q93 90 113 111"/>
+</g>
+<g class="luna-eye right" transform-origin="146px 111px">
+ <path class="luna-eye-white" d="M128 111Q147 91 166 111Q147 132 128 111Z"/>
+ <ellipse class="luna-iris" cx="147" cy="112" rx="9" ry="13"/><ellipse class="luna-pupil" cx="148" cy="114" rx="4.5" ry="8"/>
+ <circle class="luna-eye-shine" cx="143" cy="105" r="3.3"/><circle class="luna-eye-shine" cx="153" cy="118" r="1.5"/>
+ <path class="luna-lid" d="M127 111Q147 90 167 111"/>
+</g>
+<path class="luna-blush" d="M69 139Q85 132 99 140Q84 151 69 139Z"/><path class="luna-blush" d="M142 140Q157 132 173 139Q158 151 142 140Z"/>
+<path d="M119 120Q115 132 120 133" fill="none" stroke="#d8959b" stroke-width="1.8" stroke-linecap="round"/>
+<path class="luna-mouth" d="M106 157Q120 166 134 157"/>
+<ellipse class="luna-mouth-open" cx="120" cy="159" rx="8" ry="3"/>
+<path d="M167 47Q177 32 186 46Q176 54 167 47Z" fill="#f7e4a9" stroke="#fff0c8" stroke-width="2"/>
+<path class="luna-hair-glint" d="M75 42Q111 10 151 38M52 119Q47 157 57 179M186 119Q194 155 183 180"/>
+</svg><span class="ai-avatar-emotion" id="lunaAiEmotion">😊</span></div><div><div class="ai-title">Луна · твоя ИИ-наставница ✨</div><div class="ai-sub">Я рядом. Покажи рисунок — посмотрим вместе 💜</div></div><button class="history-toggle" id="lunaAiHistoryToggle" type="button" aria-expanded="false">История</button><button class="ai-min" id="lunaAiMin" type="button">Свернуть</button></div>
   <div id="lunaAiBody" style="display:flex;flex-direction:column;min-height:0;flex:1">
    <div class="ai-settings"><label><span class="ai-label">Код доступа</span><input id="lunaAiAccess" type="password" autocomplete="current-password" placeholder="Код доступа" style="width:100%;font:inherit;border:1px solid #ffffff38;border-radius:11px;padding:8px 10px;background:#0d1222a8;color:inherit"></label></div>
    <div id="lunaAiHistory" aria-label="История переписки"></div><div class="ai-answer" id="lunaAiAnswer">Привет! 🌙 Я так рада тебя видеть. Можешь спросить меня о рисовании или показать свой рисунок — я внимательно посмотрю и помогу разобраться. ✨</div>
@@ -688,7 +692,7 @@ function initMiniLuna(){const root=document.createElement('div');root.className=
 (()=>{
  const $=id=>document.getElementById(id);let busy=false,attachedImage=null,voiceMode=false,recognition=null;
  const sys='Ты Луна — живая, милая, заботливая и немного игривая аниме-наставница по рисованию. Общайся по-русски тепло и естественно. Помогай новичку изучать аниме-рисунок и Krita. Если пользователь прислал изображение, анализируй именно его: пропорции, анатомию, лицо, волосы, линии, цвет и раскрашивание. Дай конкретные наблюдения: что уже получилось, 1–3 наиболее важных исправления и понятный способ их сделать. Указывай расположение проблем на рисунке словами (например, слева/справа, выше/ниже). Не выдумывай невидимые детали. Будь поддерживающей, но честной.';
- const HISTORY_KEY='atelierLunaChatHistoryV1';let history=[];try{history=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(!Array.isArray(history))history=[];}catch{history=[];}const status=t=>$('lunaAiStatus').textContent=t;const avatar=$('lunaAiAvatar'),avatarWrap=$('lunaAiAvatarWrap');avatar.src=LUNA_AVATAR;
+ const HISTORY_KEY='atelierLunaChatHistoryV1';let history=[];try{history=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(!Array.isArray(history))history=[];}catch{history=[];}const status=t=>$('lunaAiStatus').textContent=t;const avatarWrap=$('lunaAiAvatarWrap');
  function emotion(text,state=''){
   const t=String(text||'').toLowerCase();let e='😊',m='happy';
   if(state==='thinking'||/почему|как именно|объясн|разбер|подума|интересно/.test(t)){e='🤔';m='thinking'}
@@ -704,14 +708,14 @@ function initMiniLuna(){const root=document.createElement('div');root.className=
   else if(/устал|сон|спокойной ночи|отдыхай/.test(t)){e='😴';m='sleepy'}
   else if(/привет|доброе утро|рада видеть/.test(t)){e='🌸';m='happy'}
   $('lunaAiEmotion').textContent=e;
-  avatarWrap.classList.remove('thinking','support','angry','sad','shy','surprise','love','laugh','sleepy','happy');
+  avatarWrap.classList.remove('thinking','support','angry','sad','shy','surprise','love','laugh','sleepy','happy','curious');
   avatarWrap.classList.add(m);
  }
  function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-40)))}catch(e){status('История не сохранена: переполнено хранилище браузера.')}} 
  function renderHistory(){const box=$('lunaAiHistory');if(!box)return;box.replaceChildren();for(const item of history){for(const part of (item.parts||[])){if(!part.text)continue;const el=document.createElement('div');el.className='luna-msg '+(item.role==='user'?'user':'model');const who=document.createElement('small');who.textContent=item.role==='user'?'Ты':'Луна';const body=document.createElement('div');body.textContent=part.text;el.append(who,body);box.append(el)}}box.scrollTop=box.scrollHeight;}
  renderHistory();
- function blink(){if(!avatarWrap||$('lunaAiDock').classList.contains('collapsed'))return;avatarWrap.classList.remove('blink');void avatarWrap.offsetWidth;avatarWrap.classList.add('blink');setTimeout(()=>avatarWrap.classList.remove('blink'),160);}
- setInterval(()=>{if(Math.random()<.78)blink()},2600);
+ function blink(){if(!avatarWrap||$('lunaAiDock').classList.contains('collapsed'))return;avatarWrap.classList.remove('blink');void avatarWrap.offsetWidth;avatarWrap.classList.add('blink');setTimeout(()=>avatarWrap.classList.remove('blink'),180);}
+ setInterval(()=>{if(Math.random()<.9)blink()},2800);
  function toggleDock(){const dock=$('lunaAiDock');const collapsed=dock.classList.toggle('collapsed');$('lunaAiBody').hidden=collapsed;$('lunaAiMin').textContent=collapsed?'Развернуть':'Свернуть';} $('lunaAiMin').onclick=toggleDock;avatarWrap.addEventListener('click',()=>{if($('lunaAiDock').classList.contains('collapsed'))toggleDock()});
  $('lunaAiAttach').onclick=()=>$('lunaAiFile').click();
  $('lunaAiFile').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)){status('Выбери PNG, JPG или WebP.');e.target.value='';return}if(file.size>5*1024*1024){status('Изображение слишком большое. Максимум — 5 МБ.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{const url=String(reader.result);attachedImage={mimeType:file.type,data:url.split(',')[1],name:file.name};$('lunaAiPreviewImage').src=url;$('lunaAiPreviewName').textContent=file.name;$('lunaAiPreview').classList.add('visible');status('Предпросмотр готов. Рисунок будет передан Луне для анализа 💜');emotion('Я внимательно посмотрю твой рисунок!')};reader.onerror=()=>status('Не удалось прочитать файл. Попробуй выбрать его ещё раз.');reader.readAsDataURL(file)});
