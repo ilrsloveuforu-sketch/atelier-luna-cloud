@@ -585,7 +585,19 @@ function initMiniLuna(){const root=document.createElement('div');root.className=
 
 @media(max-width:650px){#lunaAiDock{left:10px;right:auto;top:auto;bottom:10px;width:min(510px,calc(100vw - 20px));max-height:78vh;min-width:0;resize:vertical}#lunaAiDock .ai-answer{max-height:26vh}#lunaAiDock.collapsed{width:96px;height:96px;min-width:96px;min-height:96px;max-height:96px}#lunaAiDock.collapsed .ai-card,#lunaAiDock.collapsed .ai-head{width:96px;height:96px}#lunaAiDock.collapsed .ai-avatar-wrap{width:88px;height:88px;flex-basis:88px}}
 
-/* Removed inaccurate CSS mouth/eye overlays; facial animation will use aligned sprite frames. */
+/* Лицевые элементы не накладываются поверх рисунка: анимация не может смещать рот или глаза. */
+#lunaAiDock .ai-avatar-wrap.blink .ai-avatar{animation:lunaBlinkFlash 160ms ease-out}
+@keyframes lunaBlinkFlash{0%,100%{filter:brightness(1)}45%{filter:brightness(.72)}}
+#lunaAiDock .ai-avatar-wrap.talking .ai-avatar{animation:lunaTalk 420ms ease-in-out infinite}
+@keyframes lunaTalk{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(1deg)}}
+#lunaAiDock .ai-avatar-wrap.talking .ai-avatar-emotion{animation:lunaSpeakPulse 180ms ease-in-out infinite alternate}
+@keyframes lunaSpeakPulse{from{transform:scale(.92)}to{transform:scale(1.12)}}
+#lunaAiDock .ai-avatar-wrap.angry .ai-avatar-emotion{filter:saturate(1.4);box-shadow:0 0 15px #ff858566}
+#lunaAiDock .ai-avatar-wrap.shy .ai-avatar-emotion{box-shadow:0 0 16px #ffacd966}
+#lunaAiDock .ai-avatar-wrap.love .ai-avatar-emotion{box-shadow:0 0 16px #ff8fc966}
+#lunaAiDock .ai-avatar-wrap.sad .ai-avatar-emotion{filter:saturate(.75)}
+#lunaAiDock .ai-avatar-wrap.surprise .ai-avatar-emotion{animation:lunaSpeakPulse .5s ease-in-out 2}
+@media(prefers-reduced-motion:reduce){#lunaAiDock .ai-avatar,#lunaAiDock .ai-avatar-wrap.blink .ai-avatar,#lunaAiDock .ai-avatar-wrap.talking .ai-avatar,#lunaAiDock .ai-avatar-wrap.talking .ai-avatar-emotion{animation:none!important}}
 #lunaAiHistory{display:flex;flex-direction:column;gap:9px;max-height:24vh;overflow:auto;padding:8px 2px;margin:4px 0;border-bottom:1px solid #ffffff18}
 #lunaAiHistory:empty{display:none}.luna-msg{max-width:92%;padding:9px 11px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 .luna-msg.user{align-self:flex-end;background:#65558e88;border:1px solid #c8b4ff55}.luna-msg.model{align-self:flex-start;background:#ffffff10;border:1px solid #ffffff18}
@@ -609,7 +621,25 @@ function initMiniLuna(){const root=document.createElement('div');root.className=
  const $=id=>document.getElementById(id);let busy=false,attachedImage=null,voiceMode=false,recognition=null;
  const sys='Ты Луна — живая, милая, заботливая и немного игривая аниме-наставница по рисованию. Общайся по-русски тепло и естественно. Помогай новичку изучать аниме-рисунок и Krita. Если пользователь прислал изображение, анализируй именно его: пропорции, анатомию, лицо, волосы, линии, цвет и раскрашивание. Дай конкретные наблюдения: что уже получилось, 1–3 наиболее важных исправления и понятный способ их сделать. Указывай расположение проблем на рисунке словами (например, слева/справа, выше/ниже). Не выдумывай невидимые детали. Будь поддерживающей, но честной.';
  const HISTORY_KEY='atelierLunaChatHistoryV1';let history=[];try{history=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(!Array.isArray(history))history=[];}catch{history=[];}const status=t=>$('lunaAiStatus').textContent=t;const avatar=$('lunaAiAvatar'),avatarWrap=$('lunaAiAvatarWrap');
- function emotion(text,state=''){const t=String(text||'').toLowerCase();let e='😊',m='happy';if(state==='thinking'){e='🤔';m='thinking'}else if(/ошиб|не получилось|неправиль|исправ|внимательн/.test(t)){e='🧐';m='thinking'}else if(/здорово|отлично|получилось|прогресс|молодец|ура|прекрасно/.test(t)){e='🥰';m='happy'}else if(/почему|как именно|объясн|разбер/.test(t)){e='🤔';m='thinking'}else if(/не переживай|поддерж|трудно|сложно|не сдавай/.test(t)){e='💜';m='support'}else if(/вау|удив|ого/.test(t)){e='😮';m='surprise'}else if(/хаха|смешно|шут/.test(t)){e='😄';m='happy'}$('lunaAiEmotion').textContent=e;avatarWrap.classList.remove('thinking','talking','support');avatarWrap.classList.toggle('thinking',m==='thinking');avatarWrap.classList.toggle('support',m==='support');}
+ function emotion(text,state=''){
+  const t=String(text||'').toLowerCase();let e='😊',m='happy';
+  if(state==='thinking'||/почему|как именно|объясн|разбер/.test(t)){e='🤔';m='thinking'}
+  else if(/зл|сердит|раздраж|бесит|неправильно сделал/.test(t)){e='😠';m='angry'}
+  else if(/груст|скуча|жаль|печаль|тоскую/.test(t)){e='🥺';m='sad'}
+  else if(/смущ|неловко|застен|стесня/.test(t)){e='☺️';m='shy'}
+  else if(/вау|удив|ого|неожидан/.test(t)){e='😲';m='surprise'}
+  else if(/здорово|отлично|получилось|прогресс|молодец|ура|прекрасно|горжусь/.test(t)){e='🥰';m='happy'}
+  else if(/люблю|обнима|дорогой|милый/.test(t)){e='💗';m='love'}
+  else if(/не переживай|поддерж|трудно|сложно|не сдавай/.test(t)){e='💜';m='support'}
+  else if(/ошиб|не получилось|неправиль|исправ|внимательн/.test(t)){e='🧐';m='thinking'}
+  else if(/хаха|смешно|шут/.test(t)){e='😄';m='happy'}
+  $('lunaAiEmotion').textContent=e;
+  avatarWrap.classList.remove('thinking','talking','support','angry','sad','shy','surprise','love');
+  avatarWrap.classList.toggle('thinking',m==='thinking');avatarWrap.classList.toggle('support',m==='support');
+  avatarWrap.classList.toggle('angry',m==='angry');avatarWrap.classList.toggle('sad',m==='sad');
+  avatarWrap.classList.toggle('shy',m==='shy');avatarWrap.classList.toggle('surprise',m==='surprise');
+  avatarWrap.classList.toggle('love',m==='love');
+ }
  function setAvatar(){const source=document.querySelector('.mini-luna-avatar');const candidate=(typeof LUNA_AVATAR!=='undefined'&&LUNA_AVATAR)||source?.getAttribute('src')||'';avatar.onerror=()=>{if(source?.complete&&source.naturalWidth)avatar.src=source.currentSrc||source.src;else avatar.style.visibility='hidden'};avatar.onload=()=>{avatar.style.visibility='visible'};avatar.src=candidate;if(!candidate&&source?.src)avatar.src=source.src;}
  setAvatar();
  function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-40)))}catch(e){status('История не сохранена: переполнено хранилище браузера.')}} 
