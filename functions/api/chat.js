@@ -1,4 +1,4 @@
-const CHAT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+const CHAT_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 const TTS_MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"];
 const TTS_VOICES = new Set(["Kore","Leda","Aoede","Zephyr","Despina","Achernar","Callirrhoe","Laomedeia"]);
 const MAX_HISTORY = 20;
@@ -22,14 +22,19 @@ export async function onRequestPost({request,env}){
   const body=await request.json();
   if(String(body.accessCode||"")!==env.LUNA_ACCESS_CODE)return json({error:"Неверный код доступа."},401);
   if(body.action==="diagnose"){
-   const model=CHAT_MODELS[0];
-   const url=`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
-   const probe=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Ответь одним словом: работает."}]}],generationConfig:{maxOutputTokens:16}})});
-   const result=await probe.json().catch(()=>({}));
-   if(!probe.ok)return json({ok:false,stage:"generateContent",model,httpStatus:probe.status,status:result?.error?.status||"",error:result?.error?.message||"Gemini не вернул описание ошибки."},503);
-   const answer=(result.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
-   if(!answer)return json({ok:false,stage:"generateContent",model,httpStatus:probe.status,error:"Gemini принял запрос, но не вернул текст."},503);
-   return json({ok:true,model,message:"Связь с Gemini работает.",sample:answer});
+   let last={model:CHAT_MODELS[0],httpStatus:503,error:"Gemini временно недоступен."};
+   for(const model of CHAT_MODELS){
+    const {response,data}=await callGemini(env,model,{contents:[{role:"user",parts:[{text:"Ответь одним словом: работает."}]}],generationConfig:{maxOutputTokens:16}});
+    if(response.ok){
+     const answer=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
+     if(answer)return json({ok:true,model,message:"Связь с Gemini работает.",sample:answer});
+     last={model,httpStatus:response.status,error:"Gemini принял запрос, но не вернул текст."};
+    }else{
+     last={model,httpStatus:response.status,status:data?.error?.status||"",error:data?.error?.message||"Gemini не вернул описание ошибки."};
+     if(![429,500,502,503,504].includes(response.status)&&!isModelUnavailable(response.status,data))break;
+    }
+   }
+   return json({ok:false,stage:"generateContent",...last},503);
   }
   if(body.action==="tts"){
    const text=String(body.text||"").trim().slice(0,3500);
